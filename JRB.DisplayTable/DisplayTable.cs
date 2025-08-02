@@ -140,7 +140,7 @@ namespace JRB.DisplayTable
                 int rowIndexStillInsideTable = RowCount - 1;
                 for (int rowIndex = 0; rowIndex < RowCount; rowIndex++)
                 {
-                    WriteDataRow(_internalTable.Rows[rowIndex]);
+                    WriteDataRow(rowIndex, _internalTable.Rows[rowIndex]);
 
                     if (rowIndex < rowIndexStillInsideTable)
                     {
@@ -250,8 +250,9 @@ namespace JRB.DisplayTable
             {
                 TableColumn tableColumn = _headerRow[columnIndex];
                 IColorCodedItem item = tableColumn.Value;
-                string text = item.GetInitialDisplayText();
-                CellSpacing cellSpacing = GetCellSpacing(columnIndex, text, RowType.Header);
+                ICellAligner cellAligner = _headerRow[columnIndex].CellAligner;
+                CellAlignmentEnum cellAlignment = cellAligner.GetHeaderCellAlignment(columnIndex, item);
+                CellSpacing cellSpacing = GetCellSpacing(cellAlignment, columnIndex, item, RowType.Header);
 
                 if (cellSpacing.LeftSideSpaces > 0)
                 {
@@ -279,7 +280,7 @@ namespace JRB.DisplayTable
             Console.WriteLine();
         }
 
-        private void WriteDataRow(DataRow row)
+        private void WriteDataRow(int rowIndex, DataRow row)
         {
             if (BorderSettings.ShowOutsideVerticalBorder)
             {
@@ -290,8 +291,9 @@ namespace JRB.DisplayTable
             for (int columnIndex = 0; columnIndex < ColumnCount; columnIndex++)
             {
                 IColorCodedItem item = (IColorCodedItem)row[columnIndex];
-                string text = item.GetInitialDisplayText();
-                CellSpacing cellSpacing = GetCellSpacing(columnIndex, text, RowType.Data);
+                ICellAligner cellAligner = _headerRow[columnIndex].CellAligner;
+                CellAlignmentEnum cellAlignment = cellAligner.GetDataCellAlignment(rowIndex, columnIndex, item);
+                CellSpacing cellSpacing = GetCellSpacing(cellAlignment, columnIndex, item, RowType.Data);
 
                 if (cellSpacing.LeftSideSpaces > 0)
                 {
@@ -319,9 +321,9 @@ namespace JRB.DisplayTable
             Console.WriteLine();
         }
 
-        private CellSpacing GetCellSpacing(int columnIndex, string text, RowType rowType)
+        private CellSpacing GetCellSpacing(CellAlignmentEnum cellAlignment, int columnIndex, IColorCodedItem item, RowType rowType)
         {
-            CellAlignmentEnum cellAlignment = GetCellAlignment(columnIndex, rowType);
+            string text = item.GetInitialDisplayText();
             switch (cellAlignment)
             {
                 case CellAlignmentEnum.Left:
@@ -375,19 +377,6 @@ namespace JRB.DisplayTable
                     return _headerRow[columnIndex].HeaderCellPadding;
                 case RowType.Data:
                     return _headerRow[columnIndex].DataCellPadding;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(rowType));
-            }
-        }
-
-        private CellAlignmentEnum GetCellAlignment(int columnIndex, RowType rowType)
-        {
-            switch (rowType)
-            {
-                case RowType.Header:
-                    return _headerRow[columnIndex].HeaderCellAlignment;
-                case RowType.Data:
-                    return _headerRow[columnIndex].DataCellAlignment;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(rowType));
             }

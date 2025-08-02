@@ -5,21 +5,17 @@ using System.Text;
 using System.Threading.Tasks;
 
 using JRB.ConsoleUtilities;
+using JRB.DisplayTable;
 
 namespace TestConsole
 {
-    internal class BlankCell : IColorCodedItem
+    internal class BlankCell : DefaultCell
     {
 
         public BlankCell()
+            : base("-", ConsoleColor.Gray)
         {
         }
-
-        public ConsoleColor OutputColor => ConsoleColor.Gray;
-
-        public string GetInitialDisplayText() => "-";
-
-        public string GetSubsequentDisplayText() => GetInitialDisplayText();
 
     }
 }

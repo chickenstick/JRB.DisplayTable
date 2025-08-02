@@ -30,13 +30,13 @@ namespace TestConsole
             DistanceGrabber grabber = new DistanceGrabber();
 
             DisplayTable displayTable = new DisplayTable();
+            MyCellAligner cellAligner = new MyCellAligner();
 
             TableColumn emptyHeaderColumn = new TableColumn(new BlankCell());
-            emptyHeaderColumn.HeaderCellAlignment = CellAlignmentEnum.Center;
-            emptyHeaderColumn.DataCellAlignment = CellAlignmentEnum.Left;
+            emptyHeaderColumn.CellAligner = cellAligner;
             displayTable.AddColumn(emptyHeaderColumn);
 
-            planets.ForEach(p => displayTable.AddColumn(new TableColumn(p, new CellPadding(), CellAlignmentEnum.Left, new CellPadding(), CellAlignmentEnum.Right)));
+            planets.ForEach(p => displayTable.AddColumn(new TableColumn(p, new CellPadding(), new CellPadding(), cellAligner)));
 
             foreach (Planet planet in planets)
             {
